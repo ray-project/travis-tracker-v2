@@ -10,7 +10,6 @@ interface Prop {
   links: Array<SiteTravisLink>;
   visible: boolean;
   onClose: () => void;
-  githubState: Map<string, any>;
 }
 
 const daysAgo = (t) => (
@@ -18,7 +17,7 @@ const daysAgo = (t) => (
   (60 * 60 * 24)
 ).toFixed(0)
 
-const DetailModal: React.FC<Prop> = ({ testName, owner, links, visible, onClose, githubState }) => {
+const DetailModal: React.FC<Prop> = ({ testName, owner, links, visible, onClose }) => {
 
   const [showFlaky, setShowFlaky] = useState<boolean>(false);
   if (!showFlaky) {
@@ -30,8 +29,6 @@ const DetailModal: React.FC<Prop> = ({ testName, owner, links, visible, onClose,
   let githubNewIssueUrl = "https://github.com/ray-project/ray/issues/new?labels=flaky-tracker&title=";
   githubNewIssueUrl += encodeURIComponent("[CI] `" + testName + "` is failing/flaky on master.");
   githubNewIssueUrl += "&body=" + encodeURIComponent(markdownBody);
-
-  const githubExistingUrl = githubState.get(testName)?.url
 
   return (
 
@@ -56,11 +53,7 @@ const DetailModal: React.FC<Prop> = ({ testName, owner, links, visible, onClose,
       <p></p>
       <p></p>
       <Switch defaultChecked={false} onChange={setShowFlaky}></Switch> Show Flaky Tests
-      {githubExistingUrl ?
-        <Link to={githubExistingUrl}><Button type="link">Go to GitHub Issue</Button></Link>
-        :
-        <Link to={githubNewIssueUrl}><Button type="link">Create GitHub Issue</Button></Link>
-      }
+      <Link to={githubNewIssueUrl}><Button type="link">Create GitHub Issue</Button></Link>
       <p></p>
       <p></p>
 

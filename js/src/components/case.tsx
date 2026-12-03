@@ -4,12 +4,10 @@ import { BugFilled } from "@ant-design/icons";
 import { SiteCommitTooltip, SiteFailedTest } from "../interface";
 import SegmentedBar from "./segment";
 import DetailModal from "./detail";
-import githubIcon from "../static/github-icon.png";
 
 interface Prop {
   case: SiteFailedTest;
   compact: boolean;
-  githubState: Map<string, any>;
 }
 
 export const getRate = (
@@ -36,7 +34,6 @@ export const getRate = (
 
 const TestCase: React.FC<Prop> = (props) => {
   const [showModal, setShowModal] = useState(false);
-  const githubUrlState = props.githubState.get(props.case.name)
 
   return (
     <>
@@ -62,14 +59,6 @@ const TestCase: React.FC<Prop> = (props) => {
             {props.case.is_labeled_flaky && <Col span={2}>🥶</Col>}
 
             <Col flex="auto"></Col>
-
-            {githubUrlState &&
-              <Col span={2}>
-                <img src={githubIcon} height={"18px"}></img>
-                {" "}
-                {githubUrlState.state === "open" ? "🚧" : "✅"}
-              </Col>
-            }
 
             {/* {props.case.build_time_stats && (
               // Median build time
@@ -109,7 +98,6 @@ const TestCase: React.FC<Prop> = (props) => {
           visible={showModal}
           links={props.case.travis_links}
           onClose={() => setShowModal(false)}
-          githubState={props.githubState}
         ></DetailModal>
       )}
     </>
