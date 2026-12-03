@@ -1,7 +1,7 @@
 import { graphql, Link, PageProps } from "gatsby";
-import React, { useEffect, useMemo, useState } from "react";
-import { Button, Radio, Switch, Table } from "antd";
-import { QueryStateOpts, useQueryState } from "use-location-state";
+import React, { useEffect, useState } from "react";
+import { Button, Radio, Table } from "antd";
+import { useQueryState } from "use-location-state";
 
 import LayoutWrapper from "../components/layout";
 import BuildTimeFooter from "../components/time";
@@ -34,12 +34,9 @@ enum ReleaseTestOption {
   OnlyReleaseTest = 3
 }
 
-const regex = /DataCaseName-(.+)-END/;
-
 const App: React.FC<PageProps<DataProps>> = ({ data, location }) => {
   const [showAll, setShowAll] = useQueryState<boolean>("showAll", false);
   const [ownerSelection, setOwnerSelection] = useState<string>("all");
-  const [githubData, setGitHubData] = useState<Map<string, any>>(new Map());
   const [releaseTestOption, setReleaseTestOption] = useState<ReleaseTestOption>(ReleaseTestOption.NoReleaseTest);
 
   useEffect(
@@ -47,19 +44,6 @@ const App: React.FC<PageProps<DataProps>> = ({ data, location }) => {
       setOwnerSelection(new URLSearchParams(location.search).get("owner") || "all")
     }
   );
-
-
-  useMemo(
-    () => fetch("https://api.github.com/repos/ray-project/ray/issues?labels=flaky-tracker&state=all&per_page=100")
-      .then(resp => resp.json())
-      .then(data => {
-        console.log(data)
-        const newData = new Map<string, any>(data.map(issue => [issue.body.match(regex)?.at(1), { url: issue.html_url, state: issue.state }]));
-        setGitHubData(newData);
-      }),
-    []
-  );
-
 
   const { dataSource, columns } = JSON.parse(displayData.table_stat);
   
@@ -127,7 +111,7 @@ const App: React.FC<PageProps<DataProps>> = ({ data, location }) => {
 
 
       {testsToDisplay.map((c) => (
-        <TestCase key={c.name} case={c} compact={false} githubState={githubData}></TestCase>
+        <TestCase key={c.name} case={c} compact={false}></TestCase>
       ))}
 
       {numHidden > 0 && (

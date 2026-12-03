@@ -3,8 +3,10 @@ name: Periodic Job
 on:
   push:
     branches: [ "master" ]
+  # Every 30 minutes, at :13 and :43. GitHub's cron is best-effort and drops
+  # the most scheduled runs on the busy :00/:30 marks
   schedule:
-    - cron: "*/30 * * * *"
+    - cron: "13,43 * * * *"
   workflow_dispatch: ~
 
 jobs:
