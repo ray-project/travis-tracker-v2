@@ -12,6 +12,10 @@ on:
 jobs:
   build:
     runs-on: ubuntu-24.04
+    permissions:
+      # Lets the run sign in to AWS with OIDC.
+      id-token: write
+      contents: read
     steps:
     - uses: actions/checkout@v2
     - name: Set up Python 3.9
@@ -25,10 +29,9 @@ jobs:
         cache: "yarn"
         cache-dependency-path: js/yarn.lock
     - name: Configure AWS Credentials
-      uses: aws-actions/configure-aws-credentials@v1
+      uses: aws-actions/configure-aws-credentials@v4
       with:
-        aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
-        aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+        role-to-assume: arn:aws:iam::035372728034:role/travis-site-uploader-github-actions
         aws-region: us-west-2
     - name: Install dependencies
       run: |
